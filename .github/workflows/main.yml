@@ -1,0 +1,36 @@
+name: Build SDVX Transplanter EXE
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch: # 允許手動按按鈕觸發
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11' # 建議使用 3.10 或 3.11 較穩定
+
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pyinstaller
+
+    - name: Build EXE with PyInstaller
+      # 注意：這裡的 main.py 要改成你實際的檔名
+      # --onefile: 打包成單一檔案
+      # (注意：我沒有加 --noconsole，因為你的腳本有 print 進度條，保留黑視窗才看得到進度)
+      run: |
+        pyinstaller --onefile --name "SDVX_Transplanter_V60" main.py
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: SDVX_Transplanter_V60_EXE
+        path: dist/*.exe
